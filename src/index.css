@@ -1459,8 +1459,12 @@ body.has-announce .page {
   place-items: center;
   background: linear-gradient(135deg, var(--foam), var(--aura-100));
   font-size: 4.2rem;
+  position: relative;
 }
 .gift-art img {
+  /* 用 absolute 填滿個框：喺 grid 置中入面 height:100% 唔生效，張相會用返原本比例被硬裁 */
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
