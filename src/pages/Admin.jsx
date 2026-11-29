@@ -503,6 +503,8 @@ function AnnouncePanel() {
   if (!form) return err ? <p className="admin-err">{err}</p> : <p className="muted">載入中…</p>
 
   const giftLive = form.gift_enabled && Number(form.gift_remaining) > 0
+  // 數字欄：滑鼠喺上面捲會偷偷改數（例如 50 變 38），一捲就放開 focus
+  const noWheel = (e) => e.currentTarget.blur()
 
   return (
     <form className="admin-editor" onSubmit={save}>
@@ -540,6 +542,7 @@ function AnnouncePanel() {
           字大細（px）
           <input
             type="number"
+            onWheel={noWheel}
             min="8"
             max="32"
             value={form.announce_font_size}
@@ -550,6 +553,7 @@ function AnnouncePanel() {
           捲字秒數（行一個螢幕要幾耐，大＝慢）
           <input
             type="number"
+            onWheel={noWheel}
             min="5"
             max="120"
             value={form.announce_speed}
@@ -583,6 +587,7 @@ function AnnouncePanel() {
         免運門檻（HKD）
         <input
           type="number"
+            onWheel={noWheel}
           min="0"
           value={form.free_shipping_min}
           onChange={(e) => up('free_shipping_min', e.target.value)}
@@ -603,11 +608,7 @@ function AnnouncePanel() {
       <div style={{ opacity: giftLive ? 1 : 0.5 }}>
         <GiftCard settings={form} onShop={() => {}} />
       </div>
-      {!giftLive && (
-        <p className="muted" style={{ fontSize: '0.8rem', margin: 0 }}>
-          ⏸ 前台唔會顯示（{form.gift_enabled ? '剩餘數量係 0' : '活動未開'}）
-        </p>
-      )}
+      <GiftStatus form={form} />
 
       <label className="row-check">
         <input
@@ -623,6 +624,7 @@ function AnnouncePanel() {
           門檻（HKD）
           <input
             type="number"
+            onWheel={noWheel}
             min="0"
             value={form.gift_min}
             onChange={(e) => up('gift_min', e.target.value)}
@@ -632,6 +634,7 @@ function AnnouncePanel() {
           剩餘數量（送一份減一）
           <input
             type="number"
+            onWheel={noWheel}
             min="0"
             value={form.gift_remaining}
             onChange={(e) => up('gift_remaining', e.target.value)}
@@ -681,12 +684,31 @@ function AnnouncePanel() {
         </button>
       )}
 
+      <GiftStatus form={form} />
+
       {err && <div className="admin-err">{err}</div>}
       <button type="submit" className="admin-btn" disabled={saving}>
         {saving ? '儲存中…' : '儲存'}
       </button>
       {saved && <p className="muted" style={{ margin: 0 }}>已儲存 ✅ 前台重新整理就見到</p>}
     </form>
+  )
+}
+
+// 贈品活動而家喺前台有冇效，一眼睇到（最常見係填咗數量但未剔「開啟」）
+function GiftStatus({ form }) {
+  const remaining = Number(form.gift_remaining)
+  const [bg, color, text] = !form.gift_enabled
+    ? remaining > 0
+      ? ['#fdf1e3', '#9a5b13', '⚠️ 未剔「開啟滿額贈品」：客人唔會見到彈窗，落單亦唔會送贈品']
+      : ['#eef3f9', '#5b6b85', '⏸ 活動未開']
+    : remaining > 0
+      ? ['#e6f4ee', '#2f7a5b', `✅ 活動開咗：仲剩 ${remaining} 份`]
+      : ['#fdf1e3', '#9a5b13', '⚠️ 剩餘數量係 0：已送晒，前台唔會顯示']
+  return (
+    <p style={{ margin: 0, padding: '8px 12px', borderRadius: 10, background: bg, color, fontSize: '0.85rem' }}>
+      {text}
+    </p>
   )
 }
 
