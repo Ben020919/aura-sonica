@@ -5,28 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useCatalog } from '../context/CatalogContext.jsx'
 
 // 開網站彈窗：「買滿 HKD 100 即送 Woven Bag」。內容全部喺後台「設定 → 滿額贈品」改。
-// 同一部瀏覽器一日最多彈一次；活動閂咗／送晒就唔彈。
-const SEEN_KEY = 'aura.giftPopupSeen'
-
-function todayStr() {
-  return new Date().toLocaleDateString('en-CA') // 2026-11-29（本地日期）
-}
-
-function seenToday() {
-  try {
-    return localStorage.getItem(SEEN_KEY) === todayStr()
-  } catch {
-    return false
-  }
-}
-
-function markSeen() {
-  try {
-    localStorage.setItem(SEEN_KEY, todayStr())
-  } catch {
-    /* 私隱模式：唔記得都冇所謂 */
-  }
-}
+// 每次開網站／重新整理都會彈一次（站內轉頁唔會再彈）；活動閂咗／送晒就唔彈。
 
 // 唔可以喺中間斷開嘅字（例如「HKD 100」、「Woven Bag」）
 const keep = (text) => <span style={{ whiteSpace: 'nowrap' }}>{text}</span>
@@ -78,11 +57,8 @@ export default function GiftPopup() {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (!settings?.gift_active || seenToday()) return
-    const t = setTimeout(() => {
-      setOpen(true)
-      markSeen()
-    }, 1500) // 等首頁動畫行完先彈
+    if (!settings?.gift_active) return
+    const t = setTimeout(() => setOpen(true), 1500) // 等首頁動畫行完先彈
     return () => clearTimeout(t)
   }, [settings?.gift_active])
 

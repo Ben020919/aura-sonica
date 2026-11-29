@@ -606,7 +606,7 @@ function AnnouncePanel() {
       <h3>滿額贈品</h3>
       <p className="muted" style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.7 }}>
         商品合計夠門檻，每張訂單自動加一份 $0 贈品（後台訂單、email、收據、WhatsApp 都見到）。
-        開咗之後，客人一開網站會彈出小窗（每部機一日一次）。送晒（剩 0）會自動停。
+        開咗之後，客人每次開網站或者重新整理都會彈出小窗（站內轉頁唔會再彈）。送晒（剩 0）會自動停。
       </p>
 
       <div style={{ opacity: giftLive ? 1 : 0.5 }}>
