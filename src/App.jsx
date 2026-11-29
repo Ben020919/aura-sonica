@@ -7,6 +7,7 @@ import AuthModal from './components/AuthModal.jsx'
 import SearchOverlay from './components/SearchOverlay.jsx'
 import FavoritesDrawer from './components/FavoritesDrawer.jsx'
 import CartDrawer from './components/CartDrawer.jsx'
+import GiftPopup from './components/GiftPopup.jsx'
 import Home from './pages/Home.jsx'
 import Admin from './pages/Admin.jsx'
 import MyOrders from './pages/MyOrders.jsx'
@@ -102,6 +103,8 @@ export default function App() {
       <main>
         <AnimatedRoutes />
       </main>
+
+      {!bare && <GiftPopup />}
 
       {!bare && (
         <AnimatePresence>

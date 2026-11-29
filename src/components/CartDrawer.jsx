@@ -57,6 +57,40 @@ export default function CartDrawer({ onClose, onRequestLogin }) {
   const freeShippingMin = settings?.free_shipping_min ?? 200
   const freeShipping = total >= freeShippingMin
   const shortfall = Math.max(0, Math.ceil(freeShippingMin - total))
+  // 滿額贈品（後台開咗 + 仲有剩先顯示；送唔送最終由後端落單時決定）
+  const giftOn = !!settings?.gift_active
+  const giftEarned = giftOn && total >= Number(settings.gift_min)
+  const giftShort = giftOn ? Math.max(0, Math.ceil(Number(settings.gift_min) - total)) : 0
+  const giftNote = giftOn && (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.6rem',
+        marginTop: '0.7rem',
+        padding: '0.55rem 0.7rem',
+        borderRadius: 12,
+        background: giftEarned ? 'rgba(47, 122, 91, 0.08)' : 'rgba(127, 169, 214, 0.12)',
+        color: giftEarned ? '#2f7a5b' : 'var(--ink-soft)',
+        fontSize: '0.82rem',
+      }}
+    >
+      {settings.gift_img ? (
+        <img
+          src={settings.gift_img}
+          alt=""
+          style={{ width: 34, height: 34, borderRadius: 8, objectFit: 'cover', flex: 'none' }}
+        />
+      ) : (
+        <span style={{ fontSize: '1.3rem' }}>🎁</span>
+      )}
+      <span>
+        {giftEarned
+          ? `已送 ${settings.gift_name} 一個（落單時自動加入）`
+          : `仲差 HKD ${giftShort} 就送 ${settings.gift_name} 一個`}
+      </span>
+    </div>
+  )
 
   function goCheckout() {
     if (!user) {
@@ -223,6 +257,7 @@ export default function CartDrawer({ onClose, onRequestLogin }) {
                       仲差 HKD {shortfall} 就免運費
                     </p>
                   )}
+                  {giftNote}
 
                   <button
                     className="btn"
@@ -335,6 +370,7 @@ export default function CartDrawer({ onClose, onRequestLogin }) {
                 <span>運費</span>
                 <span>{freeShipping ? '免運費 🎉' : '順豐到付'}</span>
               </div>
+              {giftNote}
 
               <button
                 className="btn"

@@ -102,7 +102,18 @@ class SiteSetting(Base):
     announce_color = Column(String(20), default="#2f4d73", nullable=False)
     # 免運門檻：商品合計去到呢個數就免運費，唔夠就運費到付
     free_shipping_min = Column(Numeric(10, 2), default=200, nullable=False)
+    # 滿額贈品：商品合計去到 gift_min 就每張單送一份；送晒（gift_remaining = 0）就自動停
+    gift_enabled = Column(Boolean, default=False, nullable=False)
+    gift_min = Column(Numeric(10, 2), default=100, nullable=False)
+    gift_name = Column(String(120), default="Woven Bag", nullable=False)
+    gift_img = Column(String(300), default="", nullable=False)  # 後台上載；未有就用 🎁 代替
+    gift_popup_text = Column(Text, default="", nullable=False)  # 開網站彈窗文字
+    gift_remaining = Column(Integer, default=0, nullable=False)  # 仲剩幾多份可以送
     updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow, nullable=False)
+
+    @property
+    def gift_active(self) -> bool:
+        return bool(self.gift_enabled) and (self.gift_remaining or 0) > 0
 
 
 class Order(Base):

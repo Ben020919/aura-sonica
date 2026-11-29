@@ -26,6 +26,13 @@ _NEW_COLUMNS = {
     ],
     "site_settings": [
         ("free_shipping_min", "NUMERIC(10, 2)"),
+        # 滿額贈品（有 DEFAULT，現有嗰行即刻有值，唔會 NULL）
+        ("gift_enabled", "BOOLEAN DEFAULT FALSE"),
+        ("gift_min", "NUMERIC(10, 2) DEFAULT 100"),
+        ("gift_name", "VARCHAR(120) DEFAULT 'Woven Bag'"),
+        ("gift_img", "VARCHAR(300) DEFAULT ''"),
+        ("gift_popup_text", "TEXT DEFAULT ''"),
+        ("gift_remaining", "INTEGER DEFAULT 0"),
     ],
     "users": [
         ("reset_code", "VARCHAR(6)"),

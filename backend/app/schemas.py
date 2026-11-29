@@ -121,6 +121,13 @@ class SiteSettingOut(BaseModel):
     announce_bg: str
     announce_color: str
     free_shipping_min: float
+    gift_enabled: bool
+    gift_min: float
+    gift_name: str
+    gift_img: str
+    gift_popup_text: str
+    gift_remaining: int
+    gift_active: bool  # 開咗 + 仲有剩 → 前台先顯示彈窗 / 購物車提示
 
 
 class SiteSettingUpdate(BaseModel):
@@ -131,6 +138,12 @@ class SiteSettingUpdate(BaseModel):
     announce_bg: str | None = None
     announce_color: str | None = None
     free_shipping_min: float | None = Field(default=None, ge=0)
+    gift_enabled: bool | None = None
+    gift_min: float | None = Field(default=None, ge=0)
+    gift_name: str | None = Field(default=None, min_length=1, max_length=120)
+    gift_img: str | None = Field(default=None, max_length=300)
+    gift_popup_text: str | None = Field(default=None, max_length=300)
+    gift_remaining: int | None = Field(default=None, ge=0, le=100_000)
 
 
 # ── 訂單 ────────────────────────────────────

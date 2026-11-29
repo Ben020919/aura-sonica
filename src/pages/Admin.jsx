@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { api, apiUpload } from '../lib/api.js'
 import { AnnounceBar } from '../components/Announce.jsx'
+import { GiftCard } from '../components/GiftPopup.jsx'
 import '../styles/admin.css'
 
 const ORDER_STATUS = [
@@ -426,12 +427,39 @@ function AnnouncePanel() {
   const [err, setErr] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  // 載入時嘅剩餘數量：冇改過就唔送返去，免得蓋過期間客人落單用咗嘅數
+  const loadedRemaining = useRef(null)
+  const giftFileRef = useRef(null)
+
+  function load(data) {
+    loadedRemaining.current = data.gift_remaining
+    setForm(data)
+  }
 
   useEffect(() => {
     api('/api/admin/settings')
-      .then(setForm)
+      .then(load)
       .catch((e) => setErr(e.message))
   }, [])
+
+  async function onPickGiftImage(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploading(true)
+    setErr('')
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const r = await apiUpload('/api/admin/upload', fd)
+      up('gift_img', r.url)
+    } catch (e2) {
+      setErr(e2.message || '上載失敗')
+    } finally {
+      setUploading(false)
+      if (giftFileRef.current) giftFileRef.current.value = ''
+    }
+  }
 
   function up(k, v) {
     setForm((f) => ({ ...f, [k]: v }))
@@ -453,9 +481,17 @@ function AnnouncePanel() {
           announce_bg: form.announce_bg,
           announce_color: form.announce_color,
           free_shipping_min: Number(form.free_shipping_min),
+          gift_enabled: form.gift_enabled,
+          gift_min: Number(form.gift_min),
+          gift_name: form.gift_name.trim() || 'Woven Bag',
+          gift_img: form.gift_img,
+          gift_popup_text: form.gift_popup_text,
+          ...(Number(form.gift_remaining) !== loadedRemaining.current && {
+            gift_remaining: Number(form.gift_remaining),
+          }),
         },
       })
-      setForm(saved)
+      load(saved)
       setSaved(true)
     } catch (e) {
       setErr(e.message)
@@ -465,6 +501,8 @@ function AnnouncePanel() {
   }
 
   if (!form) return err ? <p className="admin-err">{err}</p> : <p className="muted">載入中…</p>
+
+  const giftLive = form.gift_enabled && Number(form.gift_remaining) > 0
 
   return (
     <form className="admin-editor" onSubmit={save}>
@@ -554,6 +592,94 @@ function AnnouncePanel() {
         商品合計夠呢個數 → 客人見到「免運費」；唔夠 → 「順豐到付」（運費客人收貨時畀速遞，
         唔會計入訂單金額）。落單一刻會計一次同埋記入訂單，之後改門檻唔會影響舊單。
       </p>
+
+      <hr style={{ border: 0, borderTop: '1px solid #eef3f9', margin: '6px 0' }} />
+      <h3>滿額贈品</h3>
+      <p className="muted" style={{ fontSize: '0.8rem', margin: 0, lineHeight: 1.7 }}>
+        商品合計夠門檻，每張訂單自動加一份 $0 贈品（後台訂單、email、收據、WhatsApp 都見到）。
+        開咗之後，客人一開網站會彈出小窗（每部機一日一次）。送晒（剩 0）會自動停。
+      </p>
+
+      <div style={{ opacity: giftLive ? 1 : 0.5 }}>
+        <GiftCard settings={form} onShop={() => {}} />
+      </div>
+      {!giftLive && (
+        <p className="muted" style={{ fontSize: '0.8rem', margin: 0 }}>
+          ⏸ 前台唔會顯示（{form.gift_enabled ? '剩餘數量係 0' : '活動未開'}）
+        </p>
+      )}
+
+      <label className="row-check">
+        <input
+          type="checkbox"
+          checked={form.gift_enabled}
+          onChange={(e) => up('gift_enabled', e.target.checked)}
+        />
+        開啟滿額贈品
+      </label>
+
+      <div className="admin-row">
+        <label>
+          門檻（HKD）
+          <input
+            type="number"
+            min="0"
+            value={form.gift_min}
+            onChange={(e) => up('gift_min', e.target.value)}
+          />
+        </label>
+        <label>
+          剩餘數量（送一份減一）
+          <input
+            type="number"
+            min="0"
+            value={form.gift_remaining}
+            onChange={(e) => up('gift_remaining', e.target.value)}
+          />
+        </label>
+      </div>
+
+      <label>
+        贈品名
+        <input
+          value={form.gift_name}
+          maxLength={120}
+          onChange={(e) => up('gift_name', e.target.value)}
+          placeholder="Woven Bag"
+        />
+      </label>
+
+      <label>
+        彈窗標題（留空就自動用「買滿 HKD 門檻 即送 贈品名 一個 🎁」）
+        <input
+          value={form.gift_popup_text}
+          maxLength={300}
+          onChange={(e) => up('gift_popup_text', e.target.value)}
+          placeholder={`買滿 HKD ${Number(form.gift_min)} 即送 ${form.gift_name} 一個 🎁`}
+        />
+      </label>
+
+      <label>
+        贈品相（未上載就用 🎁 代替）
+        <input
+          ref={giftFileRef}
+          type="file"
+          accept="image/*"
+          onChange={onPickGiftImage}
+          disabled={uploading}
+        />
+      </label>
+      {uploading && <p className="muted" style={{ margin: 0 }}>上載中…</p>}
+      {form.gift_img && (
+        <button
+          type="button"
+          className="admin-btn ghost sm"
+          style={{ alignSelf: 'flex-start' }}
+          onClick={() => up('gift_img', '')}
+        >
+          移除贈品相
+        </button>
+      )}
 
       {err && <div className="admin-err">{err}</div>}
       <button type="submit" className="admin-btn" disabled={saving}>

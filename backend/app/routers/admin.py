@@ -24,6 +24,7 @@ from ..notifications import (
     send_email,
 )
 from .settings import get_or_create as get_site_settings
+from .orders import release_gift
 
 # 成個 router 都要管理員權限
 router = APIRouter(
@@ -97,6 +98,7 @@ def update_order(
                     )
                     if p:
                         p.stock += it.quantity
+            release_gift(db, order)
     if payload.return_note is not None:
         order.return_note = payload.return_note
 
@@ -126,6 +128,7 @@ def delete_order(order_id: int, db: Session = Depends(get_db)):
                 p = db.query(models.Product).filter(models.Product.id == it.product_id).first()
                 if p:
                     p.stock += it.quantity
+        release_gift(db, order)
     db.delete(order)  # order_items 會一齊刪（cascade）
     db.commit()
     return {"ok": True}

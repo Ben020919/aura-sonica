@@ -38,6 +38,30 @@ def bundle_line_total(slug: str, unit_price: float, qty: int) -> float:
     return sets * set_price + rem * float(unit_price)
 
 
+# 滿額贈品喺訂單入面係一行 $0 嘅 item，用呢個 slug 認
+GIFT_SLUG = "gift"
+
+
+def claim_gift(db: Session) -> bool:
+    """攞一份贈品（剩餘數量 -1）。一句 UPDATE 做晒，兩張單同時落都唔會送多咗。"""
+    S = models.SiteSetting
+    taken = (
+        db.query(S)
+        .filter(S.id == 1, S.gift_enabled.is_(True), S.gift_remaining > 0)
+        .update({S.gift_remaining: S.gift_remaining - 1}, synchronize_session=False)
+    )
+    return taken == 1
+
+
+def release_gift(db: Session, order: models.Order) -> None:
+    """訂單取消／刪除／退款 → 有送贈品就將嗰份加返落剩餘數量（同回補庫存一齊用）。"""
+    if any(it.product_slug == GIFT_SLUG for it in order.items):
+        S = models.SiteSetting
+        db.query(S).filter(S.id == 1).update(
+            {S.gift_remaining: S.gift_remaining + 1}, synchronize_session=False
+        )
+
+
 @router.post("", response_model=schemas.OrderOut, status_code=201)
 def create_order(
     payload: schemas.OrderCreate,
@@ -135,6 +159,18 @@ def create_order(
     order.shipping_fee = 0
     order.shipping_mode = "free" if subtotal >= site.free_shipping_min else "collect"
     order.total = subtotal
+
+    # 滿額贈品：夠錢就每張單送一份（$0），後台 / email / 收據 / WhatsApp 都會見到
+    if subtotal >= float(site.gift_min) and claim_gift(db):
+        order.items.append(
+            models.OrderItem(
+                product_slug=GIFT_SLUG,
+                product_name=f"🎁 贈品：{site.gift_name}",
+                unit_price=0,
+                quantity=1,
+                line_total=0,
+            )
+        )
 
     db.add(order)
     db.commit()
@@ -240,6 +276,7 @@ def cancel_order(
             )
             if p:
                 p.stock += it.quantity
+    release_gift(db, order)
     db.commit()
     db.refresh(order)
     background.add_task(
