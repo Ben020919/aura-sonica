@@ -431,6 +431,7 @@ function AnnouncePanel() {
   // 載入時嘅剩餘數量：冇改過就唔送返去，免得蓋過期間客人落單用咗嘅數
   const loadedRemaining = useRef(null)
   const giftFileRef = useRef(null)
+  const [products, setProducts] = useState([]) // 贈品相可以直接用商店產品張相
 
   function load(data) {
     loadedRemaining.current = data.gift_remaining
@@ -441,6 +442,9 @@ function AnnouncePanel() {
     api('/api/admin/settings')
       .then(load)
       .catch((e) => setErr(e.message))
+    api('/api/admin/products')
+      .then((ps) => setProducts(ps.filter((x) => x.img)))
+      .catch(() => {})
   }, [])
 
   async function onPickGiftImage(e) {
@@ -653,17 +657,36 @@ function AnnouncePanel() {
       </label>
 
       <label>
-        彈窗標題（留空就自動用「買滿 HKD 門檻 即送 贈品名 一個 🎁」）
-        <input
+        彈窗標題（留空就自動用下面兩行；撳 Enter 可以自己分行）
+        <textarea
+          rows="2"
           value={form.gift_popup_text}
           maxLength={300}
           onChange={(e) => up('gift_popup_text', e.target.value)}
-          placeholder={`買滿 HKD ${Number(form.gift_min)} 即送 ${form.gift_name} 一個 🎁`}
+          placeholder={`買滿 HKD ${Number(form.gift_min)}\n即送 ${form.gift_name} 一個 🎁`}
         />
       </label>
 
       <label>
-        贈品相（未上載就用 🎁 代替）
+        贈品相：用商店產品張相
+        <select
+          value={products.find((x) => x.img === form.gift_img)?.slug ?? ''}
+          onChange={(e) => {
+            const prod = products.find((x) => x.slug === e.target.value)
+            if (prod) up('gift_img', prod.img)
+          }}
+        >
+          <option value="">— 揀一件產品 —</option>
+          {products.map((x) => (
+            <option key={x.slug} value={x.slug}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        或者自己上載贈品相（兩樣都冇就用 🎁 代替）
         <input
           ref={giftFileRef}
           type="file"

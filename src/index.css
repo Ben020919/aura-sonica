@@ -1442,6 +1442,8 @@ body.has-announce .page {
   font-size: 1.35rem;
   line-height: 1.45;
   margin-top: 0.4rem;
+  white-space: pre-line; /* 後台打嘅換行照顯示 */
+  text-wrap: balance; /* 自動斷行時每行長度差唔多，唔會剩一兩隻字喺尾 */
 }
 .gift-card .sub {
   margin-bottom: 1.3rem;
@@ -1462,6 +1464,7 @@ body.has-announce .page {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 90%; /* 產品相多數係直身、件嘢喺下半，裁走上面天空 */
 }
 .modal .btn {
   width: 100%;

@@ -28,12 +28,8 @@ function markSeen() {
   }
 }
 
-export function giftHeadline(settings) {
-  return (
-    settings.gift_popup_text?.trim() ||
-    `買滿 HKD ${Number(settings.gift_min)} 即送 ${settings.gift_name} 一個 🎁`
-  )
-}
+// 唔可以喺中間斷開嘅字（例如「HKD 100」、「Woven Bag」）
+const keep = (text) => <span style={{ whiteSpace: 'nowrap' }}>{text}</span>
 
 // 淨係張卡本身，後台預覽都係用呢個
 export function GiftCard({ settings, onClose, onShop }) {
@@ -52,10 +48,17 @@ export function GiftCard({ settings, onClose, onShop }) {
         )}
       </div>
       <div className="eyebrow">Free Gift</div>
-      <h3>{giftHeadline(settings)}</h3>
-      <p className="sub">
-        網站購物滿 HKD {Number(settings.gift_min)}，每張訂單送 {settings.gift_name} 一個，送完即止
-      </p>
+      {/* 後台自訂標題：照佢打嘅換行顯示；冇就用預設兩行 */}
+      <h3 className="gift-title">
+        {settings.gift_popup_text?.trim() || (
+          <>
+            買滿 {keep(`HKD ${Number(settings.gift_min)}`)}
+            <br />
+            即送 {keep(`${settings.gift_name} 一個`)} 🎁
+          </>
+        )}
+      </h3>
+      <p className="sub">每張訂單送一個・送完即止</p>
       <button
         type="button"
         className="btn"
