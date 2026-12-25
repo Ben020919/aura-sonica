@@ -1,20 +1,42 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-HK">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/products/15.jpeg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AURA_Sonica · 忘聲海</title>
-    <meta name="description" content="AURA_Sonica — 原創 IP Aura。情緒療癒 · 自我成長 · 美學生活。Listen, to the wave within." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Dancing+Script:wght@500;600;700&family=Noto+Serif+TC:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#edf6fd" />
+    <title>AURA_Sonica · 忘聲海暫休中</title>
+    <meta name="description" content="忘聲海暫時休息中，網店暫停接單。我們春天再見。" />
+    <link rel="stylesheet" href="/src/pause.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <header>AURA_Sonica</header>
+    <main>
+      <svg viewBox="0 0 240 176" width="210" aria-hidden="true">
+        <defs>
+          <linearGradient id="shell" x2=".3" y2="1">
+            <stop stop-color="#fffefa"/><stop offset=".6" stop-color="#eadff6"/><stop offset="1" stop-color="#abc9ee"/>
+          </linearGradient>
+          <radialGradient id="pearl" cx=".32" cy=".28" r=".74">
+            <stop stop-color="white"/><stop offset=".65" stop-color="#f9ebfa"/><stop offset="1" stop-color="#b3bde0"/>
+          </radialGradient>
+        </defs>
+        <g stroke="#789bc8" stroke-width="1.4" fill="url(#shell)">
+          <path d="M100 135Q32 106 48 79Q42 60 66 54Q69 32 94 36Q120 9 146 36Q171 32 174 54Q198 60 192 79Q208 106 140 135L136 147Q120 154 104 147Z"/>
+          <path fill="none" d="M48 79Q81 99 112 135M66 54Q94 86 114 135M94 36L118 135M146 36L122 135M174 54Q146 86 126 135M192 79Q159 99 128 135"/>
+          <circle cx="120" cy="131" r="18" fill="url(#pearl)"/>
+        </g>
+        <path fill="#779dcc" d="M41 21Q42 34 52 35Q42 36 41 49Q40 36 30 35Q40 34 41 21M202 111Q203 130 217 131Q203 132 202 151Q201 132 187 131Q201 130 202 111"/>
+        <circle cx="185" cy="24" r="5" fill="url(#pearl)"/>
+      </svg>
+      <h1>忘聲海暫時休息中</h1>
+      <p>網店暫停接單，我們春天再見。</p>
+      <p lang="en">We’re taking a little break.<br>See you in spring.</p>
+    </main>
+    <svg class="sea" viewBox="0 0 1440 240" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#cee4f7" d="M0 62Q300 180 700 92T1440 58V240H0Z"/>
+      <path fill="#aacceb" opacity=".68" d="M0 120Q340 35 790 122T1440 88V240H0Z"/>
+      <path fill="#87b1df" opacity=".6" d="M0 145Q270 234 765 147T1440 160V240H0Z"/>
+      <path fill="none" stroke="white" d="M0 171Q290 239 760 157T1440 178"/>
+    </svg>
   </body>
 </html>

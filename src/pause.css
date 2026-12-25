@@ -1,0 +1,28 @@
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  position: relative;
+  text-align: center;
+  color: #29496e;
+  font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
+  background: radial-gradient(ellipse at 50% 42%, #fffdf9, #eef6fd 55%, #d8e9f9);
+}
+header {
+  padding-top: 6vh;
+  font-size: 1.4rem;
+  letter-spacing: .1em;
+}
+main { align-self: center; padding: 2rem 1rem 17vh; }
+main svg { width: clamp(135px, 24vh, 240px); }
+h1 {
+  margin: 1rem 0;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 7.2vw, 2.8rem);
+  letter-spacing: .09em;
+}
+p { font-size: clamp(.94rem, 3.5vw, 1.1rem); letter-spacing: .05em; line-height: 1.7; }
+p:lang(en) { margin: 1.6rem 0 0; font-style: italic; color: #516787; }
+.sea { position: absolute; bottom: 0; width: 100%; height: 18vh; left: 0; pointer-events: none; }
